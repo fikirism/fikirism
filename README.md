@@ -11,7 +11,25 @@ I teach computer science and build software for schools and businesses. My work 
 ### Public GitHub activity
 
 <!-- stats -->
-[Explore my repositories](https://github.com/fikirism?tab=repositories)
+| Repositories | Stars received | Languages |
+|:---:|:---:|:---:|
+| **9** | **1** | **6** |
+
+**Top languages by code size**
+
+- **Jupyter Notebook** · 98.6%
+- **Python** · 0.8%
+- **CSS** · 0.3%
+- **JavaScript** · 0.3%
+- **HTML** · 0.1%
+
+**Latest pushes**
+
+- [ftp_repo_demo](https://github.com/fikirism/ftp_repo_demo) · 2025-03-05
+- [skills-copilot-codespaces-vscode](https://github.com/fikirism/skills-copilot-codespaces-vscode) · 2025-02-21
+- [movieland](https://github.com/fikirism/movieland) · 2024-05-07
+
+[Browse repositories](https://github.com/fikirism?tab=repositories) · Public projects only, excluding forks and this profile.
 <!-- /stats -->
 
 ### Tools I use
