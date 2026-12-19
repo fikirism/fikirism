@@ -1,0 +1,52 @@
+name: Public dashboard
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    paths: ['.github/workflows/profile.yml']
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Summarize public repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, pathlib, collections
+          def get(path):
+              return json.loads(subprocess.check_output(['gh','api',path]))
+          repos = []
+          for page in range(1,1000):
+              batch = get(f'users/fikirism/repos?per_page=100&type=owner&page={page}&sort=pushed')
+              repos.extend(r for r in batch if not r['private'] and not r['fork'] and r['name'] != 'fikirism')
+              if len(batch)<100: break
+          sizes = collections.Counter()
+          for r in repos:
+              sizes.update(get('repos/'+r['full_name']+'/languages'))
+          rows = ['| Repositories | Stars received | Languages |','|:---:|:---:|:---:|',
+                  f'| **{len(repos)}** | **{sum(r["stargazers_count"] for r in repos)}** | **{len(sizes)}** |','']
+          if sizes:
+              rows += ['**Top languages by code size**','']
+              for name,size in sizes.most_common(5):
+                  pct = 100*size/sum(sizes.values())
+                  rows.append(f'- **{name}** · {pct:.1f}%')
+              rows.append('')
+          if repos:
+              rows += ['**Latest pushes**','']
+              for r in repos[:3]:
+                  rows.append(f'- [{r["name"]}]({r["html_url"]}) · {r["pushed_at"][:10]}')
+          rows += ['', '[Browse repositories](https://github.com/fikirism?tab=repositories) · Public projects only, excluding forks and this profile.']
+          file = pathlib.Path('README.md')
+          before, rest = file.read_text().split('<!-- stats -->')
+          after = rest.split('<!-- /stats -->')[1]
+          file.write_text(before+'<!-- stats -->\n'+'\n'.join(rows)+'\n<!-- /stats -->'+after)
+          PY
+          git add README.md
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh public project statistics'
+          git push
